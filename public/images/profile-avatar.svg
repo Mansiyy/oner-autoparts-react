@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Profile avatar">
+  <rect width="160" height="160" rx="28" fill="#e8eef5"/>
+  <circle cx="80" cy="61" r="31" fill="#243244"/>
+  <path d="M43 139c6-29 20-45 37-45s31 16 37 45" fill="#1557ff"/>
+  <path d="M52 58c22-26 55-33 78-14-11 11-31 17-60 19-7 0-13-1-18-5z" fill="#64748b"/>
+  <circle cx="80" cy="70" r="23" fill="#f1c7a8"/>
+  <path d="M57 61c18 0 36-5 53-16 8 10 9 23 3 37-14-9-30-14-53-13l-3-8z" fill="#243244"/>
+  <path d="M64 104l16 18 16-18" fill="#ffffff"/>
+</svg>
