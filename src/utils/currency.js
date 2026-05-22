@@ -1,7 +1,8 @@
+// Форматирует стоимость товара в рублях для всех страниц магазина.
 export function formatPrice(value) {
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('ru-RU', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'RUB',
     maximumFractionDigits: 0,
   }).format(value);
 }

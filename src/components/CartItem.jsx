@@ -2,19 +2,27 @@ import { Link } from 'react-router-dom';
 import QuantityControl from './QuantityControl.jsx';
 import { formatPrice } from '../utils/currency.js';
 
+// Показывает строку товара в корзине или списке избранного.
 export default function CartItem({ item, compact = false }) {
   return (
-    <article className={`list-card ${compact ? 'is-compact' : ''}`}>
-      <Link to={`/product/${item.id}`} className="list-image-link" aria-label={item.name}>
+    <article className={`cart-item ${compact ? 'is-compact' : ''}`}>
+      <Link to={`/product/${item.id}`} className="cart-item-image" aria-label={item.name}>
         <img src={item.image} alt={item.name} />
       </Link>
-      <div className="list-card-content">
-        <Link to={`/product/${item.id}`} className="list-card-title">
+
+      <div className="cart-item-info">
+        <span>{item.brand}</span>
+        <Link to={`/product/${item.id}`} className="cart-item-title">
           {item.name}
         </Link>
-        <strong>{formatPrice(item.price)}</strong>
-        <QuantityControl productId={item.id} quantity={item.quantity} />
+        <small>Артикул: {item.article}</small>
       </div>
+
+      <strong>{formatPrice(item.price)}</strong>
+
+      <QuantityControl productId={item.id} quantity={item.quantity} compact={compact} />
+
+      <strong className="cart-item-total">{formatPrice(item.price * item.quantity)}</strong>
     </article>
   );
 }

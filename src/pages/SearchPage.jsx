@@ -1,14 +1,16 @@
-import { Camera, Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PageHeader from '../components/PageHeader.jsx';
 import { useShop } from '../context/ShopContext.jsx';
 
+// Показывает отдельный экран поиска и историю последних запросов.
 export default function SearchPage() {
   const navigate = useNavigate();
   const { recentSearches, clearRecentSearches, addRecentSearch } = useShop();
   const [term, setTerm] = useState('');
 
+  // Отправляет поисковый запрос в каталог.
   function submitSearch(event) {
     event.preventDefault();
 
@@ -20,30 +22,41 @@ export default function SearchPage() {
     navigate(`/catalog?q=${encodeURIComponent(term.trim())}`);
   }
 
+  // Открывает каталог по одному из сохраненных запросов.
   function openRecentSearch(value) {
     addRecentSearch(value);
     navigate(`/catalog?q=${encodeURIComponent(value)}`);
   }
 
   return (
-    <section className="page search-page" aria-labelledby="search-title">
-      <PageHeader title="Search" backTo="/catalog" />
+    <section className="narrow-page search-page" aria-labelledby="search-title">
+      <PageHeader
+        title="Поиск"
+        subtitle="Найди товар по названию, бренду, артикулу или модели автомобиля"
+        backTo="/catalog"
+      />
 
-      <form className="search-form search-page-form" onSubmit={submitSearch}>
+      <form className="search-panel" onSubmit={submitSearch}>
         <Search size={22} />
         <input
           type="search"
           value={term}
           onChange={(event) => setTerm(event.target.value)}
-          placeholder="Search"
-          aria-label="Search"
+          placeholder="Например: Brembo, аккумулятор, Camry"
+          aria-label="Поиск"
+          autoFocus
         />
+        {term && (
+          <button type="button" onClick={() => setTerm('')} aria-label="Очистить поле">
+            <X size={18} />
+          </button>
+        )}
       </form>
 
       <div className="search-heading">
-        <h2 id="search-title">Recent searches</h2>
+        <h2 id="search-title">Недавние запросы</h2>
         <button type="button" onClick={clearRecentSearches} disabled={recentSearches.length === 0}>
-          Clear all
+          Очистить
         </button>
       </div>
 
@@ -55,14 +68,9 @@ export default function SearchPage() {
         ))}
       </div>
 
-      <div className="bottom-action-row">
-        <button className="primary-button" type="button" onClick={submitSearch}>
-          Search
-        </button>
-        <button className="camera-muted-button" type="button" aria-label="Camera search">
-          <Camera size={24} />
-        </button>
-      </div>
+      <button className="primary-button wide-button" type="button" onClick={submitSearch}>
+        Найти в каталоге
+      </button>
     </section>
   );
 }

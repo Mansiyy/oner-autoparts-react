@@ -1,25 +1,26 @@
 const labels = {
-  0: 'Clear',
-  1: 'Mainly clear',
-  2: 'Partly cloudy',
-  3: 'Cloudy',
-  45: 'Fog',
-  48: 'Fog',
-  51: 'Light drizzle',
-  53: 'Drizzle',
-  55: 'Heavy drizzle',
-  61: 'Light rain',
-  63: 'Rain',
-  65: 'Heavy rain',
-  71: 'Light snow',
-  73: 'Snow',
-  75: 'Heavy snow',
-  80: 'Rain showers',
-  81: 'Rain showers',
-  82: 'Heavy showers',
-  95: 'Thunderstorm',
+  0: 'ясно',
+  1: 'почти ясно',
+  2: 'переменная облачность',
+  3: 'облачно',
+  45: 'туман',
+  48: 'туман',
+  51: 'слабая морось',
+  53: 'морось',
+  55: 'сильная морось',
+  61: 'небольшой дождь',
+  63: 'дождь',
+  65: 'сильный дождь',
+  71: 'небольшой снег',
+  73: 'снег',
+  75: 'сильный снег',
+  80: 'ливневый дождь',
+  81: 'ливневый дождь',
+  82: 'сильный ливень',
+  95: 'гроза',
 };
 
+// Переводит код погоды Open-Meteo в понятную подпись на русском.
 export function getWeatherLabel(code) {
-  return labels[code] || 'Cloudy';
+  return labels[code] || 'облачно';
 }

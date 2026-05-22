@@ -1,17 +1,17 @@
 # Photo Sources
 
-The product photos are downloaded from Pexels and stored locally in `public/images/photos`.
+Фотографии товаров скачаны из Pexels и сохранены локально в `public/images/parts`.
 
 Pexels license:
 https://www.pexels.com/license/
 
 ## Sources
 
-- Nike Air Max 270: https://www.pexels.com/photo/pair-of-white-sneakers-on-white-background-1461048/
-- Adidas Forum Low: https://www.pexels.com/photo/white-nike-low-top-sneaker-1456733/
-- Puma Classic Hoodie: https://www.pexels.com/photo/close-up-of-colorful-hoodies-12555806/
-- The North Face Jacket: https://www.pexels.com/photo/man-in-jacket-with-white-background-9286989/
-- New Era Cap: https://www.pexels.com/photo/a-person-in-black-shirt-holding-a-cap-12284599/
-- Urban Backpack: https://www.pexels.com/photo/black-and-gray-backpack-on-brown-wooden-floor-3731256/
-- Basic White T-Shirt: https://www.pexels.com/photo/white-crew-neck-t-shirt-on-white-background-7432216/
-- Casio Digital Watch: https://www.pexels.com/photo/black-smartwatch-2861929/
+- Тормозной диск Brembo Xtra: https://www.pexels.com/photo/4022543/
+- Аккумулятор Varta Blue Dynamic: https://www.pexels.com/photo/4374843/
+- Моторное масло Shell Helix Ultra: https://www.pexels.com/photo/13065697/
+- Шина Michelin Pilot Sport 4: https://www.pexels.com/photo/3954784/
+- Светодиодная фара Osram LEDriving: https://www.pexels.com/photo/8307343/
+- Щетки стеклоочистителя Bosch Aerotwin: https://www.pexels.com/photo/7409799/
+- Свечи зажигания NGK Iridium IX: https://www.pexels.com/photo/36086528/
+- Воздушный фильтр MANN-FILTER: https://www.pexels.com/photo/15496927/

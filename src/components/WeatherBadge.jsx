@@ -1,19 +1,22 @@
 import { CloudSun } from 'lucide-react';
 import { useWeather } from '../hooks/useWeather.js';
 
+// Показывает данные погоды, полученные через fetch-запрос к Open-Meteo.
 export default function WeatherBadge() {
   const { weather, status } = useWeather();
 
   return (
-    <aside className="weather-badge" aria-label="Weather in Moscow">
-      <CloudSun size={17} />
-      <div>
-        <span>Weather</span>
-        <strong>
-          {weather.city} · {weather.temperature}°C · {weather.condition}
-        </strong>
+    <aside className="weather-card" aria-label="Погода в Москве">
+      <div className="weather-icon">
+        <CloudSun size={24} />
       </div>
-      {status === 'fallback' && <small>offline data</small>}
+      <div>
+        <span>Погода для самовывоза</span>
+        <strong>
+          {weather.city}: {weather.temperature}°C, {weather.condition}
+        </strong>
+        {status === 'fallback' && <small>Показаны резервные данные</small>}
+      </div>
     </aside>
   );
 }

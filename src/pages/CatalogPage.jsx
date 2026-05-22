@@ -1,122 +1,160 @@
-import { Camera, Search } from 'lucide-react';
+import { Filter, Search, SlidersHorizontal } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
-import WeatherBadge from '../components/WeatherBadge.jsx';
 import { categories } from '../data/products.js';
 import { useShop } from '../context/ShopContext.jsx';
-import { formatPrice } from '../utils/currency.js';
 import { ProductCatalog } from '../utils/ProductCatalog.js';
 
+// Показывает каталог автозапчастей с поиском, фильтрами и сортировкой.
 export default function CatalogPage() {
-  const { products, addToCart, addRecentSearch } = useShop();
-  const navigate = useNavigate();
+  const { products, addRecentSearch } = useShop();
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
-  const [activeCategory, setActiveCategory] = useState('All');
+  const [activeCategory, setActiveCategory] = useState(searchParams.get('category') || 'Все');
+  const [activeBrand, setActiveBrand] = useState('Все');
   const [sortMode, setSortMode] = useState('featured');
 
+  const brands = useMemo(
+    () => ['Все', ...new Set(products.map((product) => product.brand))],
+    [products],
+  );
+
   const catalog = useMemo(() => new ProductCatalog(products), [products]);
-  const featuredProduct = catalog.getFeatured();
 
-  const visibleProducts = useMemo(() => {
-    return catalog.search({
-      query,
-      category: activeCategory,
-      sortMode,
-    });
-  }, [activeCategory, catalog, query, sortMode]);
+  const visibleProducts = useMemo(
+    () =>
+      catalog.search({
+        query,
+        category: activeCategory,
+        brand: activeBrand,
+        sortMode,
+      }),
+    [activeBrand, activeCategory, catalog, query, sortMode],
+  );
 
+  // Применяет поисковую строку и сохраняет ее в URL.
   function handleSearch(event) {
     event.preventDefault();
     addRecentSearch(query);
 
+    const nextParams = {};
     if (query.trim()) {
-      setSearchParams({ q: query.trim() });
-    } else {
-      setSearchParams({});
+      nextParams.q = query.trim();
     }
+    if (activeCategory !== 'Все') {
+      nextParams.category = activeCategory;
+    }
+    setSearchParams(nextParams);
+  }
+
+  // Меняет категорию и сразу обновляет URL, чтобы фильтр можно было открыть ссылкой.
+  function chooseCategory(category) {
+    setActiveCategory(category);
+    const nextParams = {};
+    if (query.trim()) {
+      nextParams.q = query.trim();
+    }
+    if (category !== 'Все') {
+      nextParams.category = category;
+    }
+    setSearchParams(nextParams);
   }
 
   return (
-    <section className="page catalog-page" aria-labelledby="catalog-title">
-      <div className="catalog-hero">
-        <form className="search-form" onSubmit={handleSearch}>
-          <Search size={22} />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search products"
-            aria-label="Search products"
-          />
-        </form>
-        <button
-          className="camera-button"
-          type="button"
-          onClick={() => navigate('/search')}
-          aria-label="Open search screen"
-          title="Open search"
-        >
-          <Camera size={24} />
-        </button>
-      </div>
-
-      <article className="featured-card">
-        <img src={featuredProduct.image} alt={featuredProduct.name} />
+    <section className="catalog-page" aria-labelledby="catalog-title">
+      <div className="catalog-intro">
         <div>
-          <span>{featuredProduct.badge}</span>
-          <h1 id="catalog-title">{featuredProduct.name}</h1>
-          <p>{formatPrice(featuredProduct.price)}</p>
-          <button type="button" onClick={() => addToCart(featuredProduct.id)}>
-            Buy now
-          </button>
+          <span className="eyebrow">Каталог</span>
+          <h1 id="catalog-title">Подбор автозапчастей</h1>
+          <p>Оригинальные расходники и проверенные аналоги для популярных автомобилей.</p>
         </div>
-      </article>
-
-      <div className="category-row" aria-label="Product categories">
-        {categories.slice(0, 5).map((category) => (
-          <button
-            key={category}
-            type="button"
-            className={activeCategory === category ? 'is-active' : ''}
-            onClick={() => setActiveCategory(category)}
-          >
-            {category}
-          </button>
-        ))}
+        <div className="catalog-stat">
+          <strong>{visibleProducts.length}</strong>
+          <span>товаров найдено</span>
+        </div>
       </div>
 
-      <WeatherBadge />
+      <div className="catalog-layout">
+        <aside className="filter-panel" aria-label="Фильтры каталога">
+          <div className="filter-title">
+            <Filter size={18} />
+            <strong>Фильтры</strong>
+          </div>
 
-      <div className="section-heading">
-        <div>
-          <span>{visibleProducts.length} products</span>
-          <h2>New Products</h2>
+          <div className="filter-group">
+            <span>Категории</span>
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                className={activeCategory === category ? 'is-active' : ''}
+                onClick={() => chooseCategory(category)}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
+          <label className="filter-group">
+            <span>Бренд</span>
+            <select value={activeBrand} onChange={(event) => setActiveBrand(event.target.value)}>
+              {brands.map((brand) => (
+                <option key={brand} value={brand}>
+                  {brand}
+                </option>
+              ))}
+            </select>
+          </label>
+        </aside>
+
+        <div className="catalog-main">
+          <form className="catalog-toolbar" onSubmit={handleSearch}>
+            <label className="search-form">
+              <Search size={20} />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Поиск по названию, артикулу или машине"
+                aria-label="Поиск по каталогу"
+              />
+            </label>
+
+            <label className="sort-select">
+              <SlidersHorizontal size={18} />
+              <select
+                value={sortMode}
+                onChange={(event) => setSortMode(event.target.value)}
+                aria-label="Сортировка"
+              >
+                <option value="featured">Сначала рекомендуемые</option>
+                <option value="price-asc">Сначала дешевле</option>
+                <option value="price-desc">Сначала дороже</option>
+                <option value="rating">По рейтингу</option>
+                <option value="stock">По наличию</option>
+              </select>
+            </label>
+
+            <button className="primary-button" type="submit">
+              Найти
+            </button>
+          </form>
+
+          <div className="product-grid">
+            {visibleProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+
+          {visibleProducts.length === 0 && (
+            <div className="empty-state">
+              <h2>Ничего не найдено</h2>
+              <p>Попробуй сменить категорию, бренд или поисковую фразу.</p>
+            </div>
+          )}
         </div>
-        <select
-          value={sortMode}
-          onChange={(event) => setSortMode(event.target.value)}
-          aria-label="Sort products"
-        >
-          <option value="featured">Featured</option>
-          <option value="price-asc">Price</option>
-          <option value="rating">Rating</option>
-        </select>
       </div>
-
-      <div className="product-grid">
-        {visibleProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
-
-      {visibleProducts.length === 0 && (
-        <div className="empty-state">
-          <h2>No products found</h2>
-          <p>Try another search phrase or choose All categories.</p>
-        </div>
-      )}
     </section>
   );
 }

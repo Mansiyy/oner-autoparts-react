@@ -2,11 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { products } from '../data/products.js';
 
 const ShopContext = createContext(null);
-const CART_KEY = 'urbancart-cart';
-const FAVORITES_KEY = 'urbancart-favorites';
-const SEARCHES_KEY = 'urbancart-searches';
-const ORDERS_KEY = 'urbancart-orders';
+const CART_KEY = 'oner-autoparts-cart';
+const FAVORITES_KEY = 'oner-autoparts-favorites';
+const SEARCHES_KEY = 'oner-autoparts-searches';
+const ORDERS_KEY = 'oner-autoparts-orders';
 
+// Безопасно читает сохраненные данные магазина из localStorage.
 function readStorage(key, fallback) {
   try {
     const value = localStorage.getItem(key);
@@ -16,27 +17,38 @@ function readStorage(key, fallback) {
   }
 }
 
+// Создает стартовый заказ, чтобы страница истории не была пустой при первом запуске.
+function createDefaultOrders() {
+  return [
+    {
+      id: 'ORD-2405',
+      date: '2026-05-18',
+      status: 'Доставлен',
+      total: 14580,
+      address: 'Москва, ул. Тверская, 12',
+      items: [
+        { productId: 'brembo-brake-disc', quantity: 2 },
+        { productId: 'bosch-aerotwin', quantity: 1 },
+      ],
+    },
+  ];
+}
+
+// Хранит состояние каталога, корзины, избранного, поиска и заказов.
 export function ShopProvider({ children }) {
   const [cart, setCart] = useState(() =>
     readStorage(CART_KEY, [
-      { productId: 'adidas-forum-low', quantity: 1 },
-      { productId: 'nike-air-max-270', quantity: 1 },
+      { productId: 'brembo-brake-disc', quantity: 1 },
+      { productId: 'shell-helix-ultra', quantity: 1 },
     ]),
   );
   const [favoriteIds, setFavoriteIds] = useState(() =>
-    readStorage(FAVORITES_KEY, ['nike-air-max-270', 'urban-backpack', 'puma-classic-hoodie']),
+    readStorage(FAVORITES_KEY, ['brembo-brake-disc', 'varta-blue-dynamic']),
   );
   const [recentSearches, setRecentSearches] = useState(() =>
-    readStorage(SEARCHES_KEY, [
-      'Nike Air Max 270',
-      'Adidas Superstar',
-      'Nike FLC Hoodie',
-      'Converse Chuck 70',
-      'Champion Beachshort',
-      'Nike Air FT FLC Short',
-    ]),
+    readStorage(SEARCHES_KEY, ['тормозной диск', 'аккумулятор 60Ah', 'масло 5W-40']),
   );
-  const [ordersCount, setOrdersCount] = useState(() => readStorage(ORDERS_KEY, 1));
+  const [orders, setOrders] = useState(() => readStorage(ORDERS_KEY, createDefaultOrders()));
 
   useEffect(() => {
     localStorage.setItem(CART_KEY, JSON.stringify(cart));
@@ -51,8 +63,8 @@ export function ShopProvider({ children }) {
   }, [recentSearches]);
 
   useEffect(() => {
-    localStorage.setItem(ORDERS_KEY, JSON.stringify(ordersCount));
-  }, [ordersCount]);
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+  }, [orders]);
 
   const cartItems = useMemo(
     () =>
@@ -80,11 +92,13 @@ export function ShopProvider({ children }) {
     [cartItems],
   );
 
+  // Проверяет, находится ли товар в избранном.
   const isFavorite = useCallback(
     (productId) => favoriteIds.some((id) => id === productId),
     [favoriteIds],
   );
 
+  // Добавляет товар в избранное или удаляет его оттуда при повторном клике.
   const toggleFavorite = useCallback((productId) => {
     setFavoriteIds((current) =>
       current.some((id) => id === productId)
@@ -93,6 +107,7 @@ export function ShopProvider({ children }) {
     );
   }, []);
 
+  // Добавляет товар в корзину или увеличивает количество, если товар уже есть.
   const addToCart = useCallback((productId, quantity = 1) => {
     setCart((current) => {
       const existingItem = current.find((item) => item.productId === productId);
@@ -109,10 +124,12 @@ export function ShopProvider({ children }) {
     });
   }, []);
 
+  // Полностью удаляет выбранный товар из корзины.
   const removeFromCart = useCallback((productId) => {
     setCart((current) => current.filter((item) => item.productId !== productId));
   }, []);
 
+  // Увеличивает количество конкретного товара на одну штуку.
   const increaseQuantity = useCallback((productId) => {
     setCart((current) =>
       current.map((item) =>
@@ -121,6 +138,7 @@ export function ShopProvider({ children }) {
     );
   }, []);
 
+  // Уменьшает количество товара и убирает его из корзины, если количество стало нулевым.
   const decreaseQuantity = useCallback((productId) => {
     setCart((current) =>
       current
@@ -133,6 +151,7 @@ export function ShopProvider({ children }) {
     );
   }, []);
 
+  // Сохраняет поисковый запрос в историю без дублей.
   const addRecentSearch = useCallback((term) => {
     const normalized = term.trim();
 
@@ -140,25 +159,45 @@ export function ShopProvider({ children }) {
       return;
     }
 
-    setRecentSearches((current) => [
-      normalized,
-      ...current.filter((item) => item.toLowerCase() !== normalized.toLowerCase()),
-    ].slice(0, 6));
+    setRecentSearches((current) =>
+      [
+        normalized,
+        ...current.filter((item) => item.toLowerCase() !== normalized.toLowerCase()),
+      ].slice(0, 6),
+    );
   }, []);
 
+  // Очищает историю последних поисковых запросов.
   const clearRecentSearches = useCallback(() => {
     setRecentSearches([]);
   }, []);
 
-  const placeOrder = useCallback(() => {
-    if (cart.length === 0) {
-      return false;
-    }
+  // Создает заказ из корзины, сохраняет его в истории и очищает корзину.
+  const placeOrder = useCallback(
+    ({ address, paymentMethod }) => {
+      if (cartItems.length === 0) {
+        return null;
+      }
 
-    setOrdersCount((count) => count + 1);
-    setCart([]);
-    return true;
-  }, [cart.length]);
+      const nextOrder = {
+        id: `ORD-${Date.now().toString().slice(-6)}`,
+        date: new Date().toISOString().slice(0, 10),
+        status: 'В обработке',
+        total: cartTotal,
+        address,
+        paymentMethod,
+        items: cartItems.map((item) => ({
+          productId: item.id,
+          quantity: item.quantity,
+        })),
+      };
+
+      setOrders((current) => [nextOrder, ...current]);
+      setCart([]);
+      return nextOrder;
+    },
+    [cartItems, cartTotal],
+  );
 
   const value = useMemo(
     () => ({
@@ -169,7 +208,7 @@ export function ShopProvider({ children }) {
       favoriteIds,
       favorites,
       recentSearches,
-      ordersCount,
+      orders,
       isFavorite,
       toggleFavorite,
       addToCart,
@@ -192,7 +231,7 @@ export function ShopProvider({ children }) {
       favorites,
       increaseQuantity,
       isFavorite,
-      ordersCount,
+      orders,
       placeOrder,
       recentSearches,
       removeFromCart,
@@ -203,6 +242,7 @@ export function ShopProvider({ children }) {
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 }
 
+// Дает компонентам доступ к состоянию магазина и проверяет наличие провайдера.
 export function useShop() {
   const context = useContext(ShopContext);
 

@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { getWeatherLabel } from '../utils/weatherCodes.js';
 
 const fallbackWeather = {
-  city: 'Moscow',
+  city: 'Москва',
   temperature: 18,
-  condition: 'Cloudy',
+  condition: 'облачно',
   isFallback: true,
 };
 
+// Загружает текущую погоду через API Open-Meteo и дает резервные данные при ошибке.
 export function useWeather() {
   const [weather, setWeather] = useState(fallbackWeather);
   const [status, setStatus] = useState('idle');
@@ -15,6 +16,7 @@ export function useWeather() {
   useEffect(() => {
     const controller = new AbortController();
 
+    // Выполняет асинхронный запрос и обновляет состояние погоды.
     async function loadWeather() {
       try {
         setStatus('loading');
@@ -30,7 +32,7 @@ export function useWeather() {
         const current = data.current;
 
         setWeather({
-          city: 'Moscow',
+          city: 'Москва',
           temperature: Math.round(current.temperature_2m),
           condition: getWeatherLabel(current.weather_code),
           isFallback: false,
