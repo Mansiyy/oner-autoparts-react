@@ -8,30 +8,40 @@ import { ProductCatalog } from '../utils/ProductCatalog.js';
 
 // Показывает подробную карточку товара с описанием, совместимостью и покупкой.
 export default function ProductDetailsPage() {
+  // useParams достает productId из адреса /product/:productId.
   const { productId } = useParams();
+  // Из магазина берем товары и действия для корзины и избранного.
   const { products, addToCart, isFavorite, toggleFavorite } = useShop();
+  // quantity хранит количество, выбранное на странице товара.
   const [quantity, setQuantity] = useState(1);
+  // Создаем объект каталога для поиска товара по id.
   const catalog = useMemo(() => new ProductCatalog(products), [products]);
+  // Находим товар, который соответствует productId из URL.
   const product = catalog.findById(productId);
 
+  // Если товар не найден, возвращаем пользователя обратно в каталог.
   if (!product) {
     return <Navigate to="/catalog" replace />;
   }
 
+  // Проверяем, добавлен ли этот товар в избранное.
   const favorite = isFavorite(product.id);
 
   // Уменьшает количество товара на странице, но не дает уйти ниже 1.
   function decreaseDetailsQuantity() {
+    // Math.max защищает от значения 0 и отрицательных чисел.
     setQuantity((current) => Math.max(current - 1, 1));
   }
 
   // Увеличивает количество товара перед добавлением в корзину.
   function increaseDetailsQuantity() {
+    // Используем callback-форму setState, чтобы брать самое свежее значение.
     setQuantity((current) => current + 1);
   }
 
   // Добавляет выбранное количество товара в корзину.
   function handleAddToCart() {
+    // В корзину передается id товара и выбранное количество.
     addToCart(product.id, quantity);
   }
 
@@ -95,6 +105,7 @@ export default function ProductDetailsPage() {
             <div>
               <h2>Характеристики</h2>
               <dl className="spec-list">
+                {/* Object.entries превращает объект характеристик в массив пар [название, значение]. */}
                 {Object.entries(product.specs).map(([name, value]) => (
                   <div key={name}>
                     <dt>{name}</dt>
@@ -107,6 +118,7 @@ export default function ProductDetailsPage() {
             <div>
               <h2>Совместимость</h2>
               <ul className="compatibility-list">
+                {/* Список совместимых машин выводится из массива compatibility через map. */}
                 {product.compatibility.map((car) => (
                   <li key={car}>{car}</li>
                 ))}

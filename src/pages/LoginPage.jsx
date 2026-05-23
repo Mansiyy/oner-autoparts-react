@@ -5,30 +5,41 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 // Показывает форму входа и сохраняет авторизацию через localStorage.
 export default function LoginPage() {
+  // user показывает, вошел ли пользователь, login выполняет вход.
   const { user, login } = useAuth();
+  // navigate нужен для программного перехода после входа.
   const navigate = useNavigate();
+  // location хранит страницу, с которой пользователя отправили на вход.
   const location = useLocation();
+  // form хранит значения полей формы входа.
   const [form, setForm] = useState({
     email: 'student@mail.com',
     password: '123456',
     remember: true,
   });
+  // error хранит текст ошибки валидации.
   const [error, setError] = useState('');
 
+  // Если пользователь пришел с защищенной страницы, после входа возвращаем его туда.
   const from = location.state?.from?.pathname || '/profile';
 
+  // isValid пересчитывается только при изменении email или password.
   const isValid = useMemo(
+    // Проверка простая: email должен содержать @, пароль минимум 4 символа.
     () => form.email.includes('@') && form.password.trim().length >= 4,
     [form.email, form.password],
   );
 
+  // Если пользователь уже вошел, страницу входа показывать не нужно.
   if (user) {
     return <Navigate to="/profile" replace />;
   }
 
   // Обновляет любое поле формы входа, включая чекбокс.
   function updateField(event) {
+    // Из input забираем имя поля, тип, checked и value.
     const { name, type, checked, value } = event.target;
+    // Для checkbox сохраняем checked, для обычных input — value.
     setForm((current) => ({
       ...current,
       [name]: type === 'checkbox' ? checked : value,
@@ -37,20 +48,26 @@ export default function LoginPage() {
 
   // Проверяет форму, выполняет вход и возвращает пользователя на нужную страницу.
   function handleSubmit(event) {
+    // Не даем браузеру перезагрузить страницу при submit.
     event.preventDefault();
 
+    // Если форма не прошла проверку, показываем ошибку и не выполняем вход.
     if (!isValid) {
       setError('Введи e-mail и пароль минимум из 4 символов.');
       return;
     }
 
+    // Передаем email и password в AuthContext.
     login(form.email, form.password);
+    // После входа возвращаем пользователя на защищенную страницу или в профиль.
     navigate(from, { replace: true });
   }
 
   // Быстро авторизует пользователя для демонстрации проекта.
   function loginAsDemo() {
+    // Используются стандартные демо-данные.
     login('student@mail.com', '123456');
+    // После демо-входа открывается профиль.
     navigate('/profile', { replace: true });
   }
 

@@ -8,24 +8,37 @@ import { formatPrice } from '../utils/currency.js';
 
 // Показывает корзину, поиск по товарам корзины и расчет скидки.
 export default function CartPage() {
+  // navigate нужен для перехода на страницу оформления заказа.
   const navigate = useNavigate();
+  // cartItems и cartTotal приходят из общего состояния магазина.
   const { cartItems, cartTotal } = useShop();
+  // query хранит текст поиска внутри корзины.
   const [query, setQuery] = useState('');
+  // voucher хранит промокод, который вводит пользователь.
   const [voucher, setVoucher] = useState('');
+  // deliveryMode хранит выбранный способ получения.
   const [deliveryMode, setDeliveryMode] = useState('pickup');
 
+  // filteredCart пересчитывается только при изменении корзины или строки поиска.
   const filteredCart = useMemo(() => {
+    // Нормализуем строку поиска для сравнения.
     const normalized = query.trim().toLowerCase();
+    // Оставляем только товары, в названии которых есть введенная фраза.
     return cartItems.filter((item) => item.name.toLowerCase().includes(normalized));
   }, [cartItems, query]);
 
+  // Если введен STUDENT10, скидка равна 10% от суммы товаров.
   const discount = voucher.trim().toUpperCase() === 'STUDENT10' ? Math.round(cartTotal * 0.1) : 0;
+  // Курьерская доставка стоит 490 рублей, но только если в корзине есть товары.
   const deliveryPrice = deliveryMode === 'courier' && cartItems.length > 0 ? 490 : 0;
+  // Итог не должен быть отрицательным, поэтому используется Math.max.
   const totalWithDiscount = Math.max(cartTotal - discount + deliveryPrice, 0);
 
   // Переводит пользователя к оформлению, если корзина не пустая.
   function goToCheckout() {
+    // Пустую корзину оформлять нельзя.
     if (cartItems.length > 0) {
+      // React Router меняет страницу без полной перезагрузки сайта.
       navigate('/checkout');
     }
   }
@@ -52,6 +65,7 @@ export default function CartPage() {
           </label>
 
           <div className="cart-list">
+            {/* filteredCart строится через filter, а здесь через map превращается в строки корзины. */}
             {filteredCart.map((item) => (
               <CartItem key={item.id} item={item} />
             ))}
@@ -74,7 +88,9 @@ export default function CartPage() {
           <div className="delivery-switch">
             <button
               type="button"
+              // Активный способ доставки подсвечивается через класс is-active.
               className={deliveryMode === 'pickup' ? 'is-active' : ''}
+              // При клике меняется состояние deliveryMode.
               onClick={() => setDeliveryMode('pickup')}
             >
               Самовывоз
@@ -92,6 +108,7 @@ export default function CartPage() {
             <TicketPercent size={20} />
             <input
               value={voucher}
+              // Каждый ввод символа обновляет voucher и сразу пересчитывает скидку.
               onChange={(event) => setVoucher(event.target.value)}
               placeholder="Промокод"
               aria-label="Промокод"

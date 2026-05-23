@@ -9,19 +9,26 @@ import { formatPrice } from '../utils/currency.js';
 
 // Показывает оформление заказа с формой адреса и способом оплаты.
 export default function CheckoutPage() {
+  // navigate используется после успешного заказа для перехода в историю.
   const navigate = useNavigate();
+  // user нужен, чтобы автоматически показать имя и телефон покупателя.
   const { user } = useAuth();
+  // cartItems, cartTotal и placeOrder приходят из ShopContext.
   const { cartItems, cartTotal, placeOrder } = useShop();
+  // form хранит поля оформления заказа.
   const [form, setForm] = useState({
     address: 'Москва, ул. Тверская, 12',
     comment: '',
     paymentMethod: 'Карта при получении',
   });
+  // message хранит сообщение об успешном заказе или ошибке.
   const [message, setMessage] = useState('');
 
   // Обновляет поля формы оформления заказа.
   function updateField(event) {
+    // name показывает, какое поле изменилось, value — новое значение.
     const { name, value } = event.target;
+    // Сохраняем старые поля и меняем только поле с подходящим name.
     setForm((current) => ({
       ...current,
       [name]: value,
@@ -30,19 +37,24 @@ export default function CheckoutPage() {
 
   // Создает заказ, очищает корзину и отправляет пользователя в историю заказов.
   function handleOrder(event) {
+    // Останавливаем стандартную отправку формы, чтобы React сам обработал заказ.
     event.preventDefault();
 
+    // Передаем в placeOrder данные, которые должны попасть в историю.
     const createdOrder = placeOrder({
       address: form.address,
       paymentMethod: form.paymentMethod,
     });
 
+    // Если корзина пустая, placeOrder вернет null.
     if (!createdOrder) {
       setMessage('Корзина пустая.');
       return;
     }
 
+    // Показываем номер созданного заказа.
     setMessage(`Заказ ${createdOrder.id} создан.`);
+    // Небольшая задержка дает пользователю увидеть сообщение перед переходом.
     window.setTimeout(() => navigate('/orders'), 700);
   }
 
@@ -119,6 +131,7 @@ export default function CheckoutPage() {
         <aside className="summary-card">
           <h2>Состав заказа</h2>
           <div className="mini-cart-list">
+            {/* Товары заказа показываются тем же компонентом CartItem, но в компактном режиме. */}
             {cartItems.map((item) => (
               <CartItem key={item.id} item={item} compact />
             ))}
